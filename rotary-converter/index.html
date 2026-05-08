@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotary CNC Converter | Asmbly Projects</title>
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../"><span class="brand-mark">1F</span><span><strong>1Fifoto</strong><small>Asmbly Makerspace Projects</small></span></a>
+    <nav><a href="../">Home</a><a href="./" aria-current="page">Rotary CNC Converter</a></nav>
+  </header>
+  <main>
+    <section class="page-title">
+      <p class="eyebrow">Python CGI upload utility</p>
+      <h1>Rotary CNC Converter</h1>
+      <p class="lead">Drag and drop a <code>.NC</code> file onto the box below. The server stores it using the original base name, runs <code>convert_laguna_turner_to_asmbly_rotary.py</code>, and returns a <code>.mmg</code> download with the same base name.</p>
+    </section>
+    <section class="tool-layout">
+      <form class="panel controls" id="converterForm" enctype="multipart/form-data">
+        <h2>Upload .NC file</h2>
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <input id="fileInput" name="cnc_file" type="file" accept=".NC" hidden>
+          <strong>Drop .NC file here</strong>
+          <span>or click to choose an convert a file</span>
+          <small id="selectedFile">No file selected.</small>
+        </div>
+        <div class="actions">
+          <button class="button" id="clearButton" type="button">Clear</button>
+        </div>
+        <p class="note">The upload filename must end exactly in <code>.NC</code>. For example, <code>table_leg.NC</code> is accepted and returns <code>table_leg.mmg</code>.</p>
+      </form>
+      <section class="editor-stack">
+        <div class="summary" id="summary" role="status" aria-live="polite">Ready. Choose or drop a .NC file.</div>
+        <div class="panel">
+          <h2>What happens internally</h2>
+          <ol class="steps">
+            <li>The browser uploads the selected <code>.NC</code> file to <code>convert.py</code>.</li>
+            <li><code>convert.py</code> stores it as <code>name.NC</code> in a temporary job directory.</li>
+            <li><code>convert.py</code> calls <code>convert_laguna_turner_to_asmbly_rotary.py name</code>.</li>
+            <li>Your converter reads <code>name.NC</code> and writes <code>name.mmg</code>.</li>
+            <li>The response streams <code>name.mmg</code> back as a download.</li>
+            <li>The temporary job directory is deleted.</li>
+          </ol>
+        </div>
+        <div class="panel"><h2>Expected converter command</h2><pre><code>python3 convert_laguna_turner_to_asmbly_rotary.py name</code></pre></div>
+      </section>
+    </section>
+  </main>
+  <footer class="site-footer"><span>© <span id="year"></span> 1Fifoto</span><span><a href="../">Asmbly home</a></span></footer>
+  <script src="../assets/site.js"></script>
+  <script src="../assets/rotary-upload.js"></script>
+</body>
+</html>
