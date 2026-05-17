@@ -65,17 +65,19 @@ def get_full_rotation_delta(
   if previous_a is None or current_a is None:
     return None
 
-  if is_near(previous_a, 0.0, tolerance) and is_near(current_a, 360.0, tolerance):
-    return 360.0
+  delta = current_a - previous_a
+  wrapped_delta = ((delta + 180.0) % 360.0) - 180.0
+  extra_rotation = delta - wrapped_delta
 
-  if is_near(previous_a, 360.0, tolerance) and is_near(current_a, 0.0, tolerance):
-    return -360.0
+  full_turns = round(extra_rotation / 360.0)
+  if full_turns == 0:
+    return None
 
-  if is_near(previous_a, -180.0, tolerance) and is_near(current_a, 180.0, tolerance):
-    return 360.0
+  expected_extra_rotation = full_turns * 360.0
+  if not is_near(extra_rotation, expected_extra_rotation, tolerance):
+    return None
 
-  if is_near(previous_a, 180.0, tolerance) and is_near(current_a, -180.0, tolerance):
-    return -360.0
+  return expected_extra_rotation
 
   return None
 
@@ -162,32 +164,24 @@ def convert_file(base_filename: str, seam_tolerance_degrees: float) -> Path:
       and current_x is not None
       and current_z is not None
     ):
-      half_delta_x = (current_x - previous_x) / 2.0
-      half_delta_z = (current_z - previous_z) / 2.0
-      half_delta_a = full_rotation_delta / 2.0
+      move_parts = max(2, abs(round(full_rotation_delta / 180.0)))
+      part_delta_x = (current_x - previous_x) / move_parts
+      part_delta_z = (current_z - previous_z) / move_parts
+      part_delta_a = full_rotation_delta / move_parts
       feed = words.get('F')
 
       converted_lines.append('G91' + parsed['newline'])
-      converted_lines.append(
-        format_incremental_half_move(
-          parsed['g_code'],
-          half_delta_x,
-          half_delta_z,
-          half_delta_a,
-          feed,
-          parsed['newline'],
+      for _ in range(move_parts):
+        converted_lines.append(
+          format_incremental_half_move(
+            parsed['g_code'],
+            part_delta_x,
+            part_delta_z,
+            part_delta_a,
+            feed,
+            parsed['newline'],
+          )
         )
-      )
-      converted_lines.append(
-        format_incremental_half_move(
-          parsed['g_code'],
-          half_delta_x,
-          half_delta_z,
-          half_delta_a,
-          feed,
-          parsed['newline'],
-        )
-      )
       converted_lines.append('G90' + parsed['newline'])
     else:
       converted_lines.append(format_absolute_motion(parsed))
@@ -226,7 +220,8 @@ def parse_args() -> argparse.Namespace:
     default=0.5,
     help=(
       'Degrees used to detect full-rotation seam crossings. '
-      'Detects 0<->360, -180->180, and 180->-180. Default: 0.5.'
+      'Detects modular seam crossings with one or more full turns '
+      '(for example 0<->360, 1<->361, or 0<->720). Default: 0.5.'
     ),
   )
 
